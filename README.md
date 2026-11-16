@@ -19,8 +19,10 @@ from the snapshot itself:
 - **Calibration.** For every protocol whose token already trades (market
   cap and TVL both recorded, 129 of them), take the ratio market cap / TVL.
   A category's multiple is the median of its ratios, shrunk toward the
-  global median (0.205) with a prior weight of 5 samples and clamped to
-  [0.03, 2.50], so a category with one wild observation cannot dominate.
+  global median (0.205) with a prior weight of 10 samples and clamped to
+  [0.03, 2.50], so a category with one wild observation cannot dominate:
+  a category's own median outweighs the global one only once it has more
+  than ten live tokens behind it.
 - **Base value.** `base = TVL x category multiple`.
 - **Growth factor.** `1 + 0.35 x clamp(change_7d, -50, +100) / 100` —
   a hot week lifts a protocol by at most 1.35x, a bad week cuts it to 0.825x.
