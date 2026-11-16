@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-top">
+    <div class="brand">
+      <h1><span class="blip" aria-hidden="true"></span>TOKEN RADAR</h1>
+      <p class="tagline">Protocols that record no token yet, ranked by what a launch would be worth — and how to farm each one before it happens.</p>
+    </div>
+    <dl class="masthead-meta">
+      <div><dt>Snapshot</dt><dd id="m-asof">—</dd></div>
+      <div><dt>Model</dt><dd id="m-model">—</dd></div>
+      <div><dt>Watchlist floor</dt><dd id="m-floor">—</dd></div>
+    </dl>
+  </div>
+  <div class="chips" id="chips"></div>
+  <section class="model-note" aria-label="How the model works">
+    <h2>How the model works</h2>
+    <p>
+      Implied value = <strong>TVL &times; category multiple &times; growth factor &times; track-record factor</strong>.
+      The multiple is calibrated from this snapshot, not asserted: for each of the <span id="n-cal">…</span> protocols
+      that record both a market cap and a TVL, take market cap &divide; TVL. A category&rsquo;s multiple is the median of its ratios,
+      shrunk toward the global median (<span id="n-gm">…</span>) with a prior of <span id="n-prior">…</span> samples and
+      clamped to [<span id="n-mfloor">…</span>, <span id="n-mcap">…</span>], so one wild ratio cannot dominate.
+      Growth factor = 1 + <span id="n-gw">…</span> &times; clamp(7-day TVL change, <span id="n-gf">…</span>% to
+      <span id="n-gc">…</span>%). Track-record factor = 1 + <span id="n-tw">…</span> &times; min(days tracked, <span id="n-tc">…</span>)
+      &divide; <span id="n-tc2">…</span>: the longer a protocol has run with no token, the more a launch is worth, up to 1.25&times;.
+      Every watchlist protocol is ranked. Products that merely wrap or stake an asset whose token already trades,
+      versioned pools and exchanges are set aside (<span id="n-aside">…</span> of them); protocols whose token already
+      trades are never ranked — they sit below the board at the market&rsquo;s own values.
+    </p>
+  </section>
+</header>
+
+<div class="controls" role="search">
+  <label class="ctl grow">Search
+    <input id="f-q" type="search" placeholder="Protocol name or slug" autocomplete="off">
+  </label>
+  <label class="ctl">Category
+    <select id="f-cat"><option value="">All categories</option></select>
+  </label>
+  <label class="ctl">Chain
+    <select id="f-chain"><option value="">All chains</option></select>
+  </label>
+  <label class="ctl">Min TVL (USD)
+    <input id="f-tvl" type="number" min="0" step="1000000" placeholder="0">
+  </label>
+  <label class="ctl check">
+    <input id="f-wl" type="checkbox"> Watchlist only
+  </label>
+  <span class="shown" id="shown"></span>
+</div>
+
+<div class="layout">
+  <main>
+    <table class="board" id="board">
+      <thead>
+        <tr>
+          <th class="num sortable" data-k="r" scope="col">#</th>
+          <th class="sortable" data-k="n" scope="col">Protocol</th>
+          <th class="sortable" data-k="c" scope="col">Category</th>
+          <th scope="col">Chains</th>
+          <th class="num sortable" data-k="tvl" scope="col">TVL</th>
+          <th class="num sortable" data-k="g" scope="col">7d change</th>
+          <th class="num sortable" data-k="mult" scope="col">Multiple</th>
+          <th class="num sortable" data-k="iv" scope="col">Implied value</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <section class="live" aria-label="Protocols whose token already trades">
+      <h2>Already trading — not ranked</h2>
+      <p class="live-note">The largest protocols whose token already exists, at the market&rsquo;s own market cap. The radar never scores them; they are the calibration set the category multiples are learned from.</p>
+      <table class="live-table">
+        <thead>
+          <tr><th scope="col">Protocol</th><th scope="col">Category</th><th class="num" scope="col">TVL</th><th class="num" scope="col">Market cap</th><th class="num" scope="col">7d change</th></tr>
+        </thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <aside class="detail" id="detail" aria-label="Protocol detail"></aside>
+</div>
+
+<footer>
+  <p>An implied value is this model&rsquo;s claim, computed only from the snapshot&rsquo;s own figures — never a prediction that a token will be issued. Farm plans are generated from each protocol&rsquo;s category, chain, TVL and age; costs are indicative, in USD.</p>
+</footer>
+
+<script src="rows.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
