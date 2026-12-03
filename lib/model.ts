@@ -18,7 +18,8 @@
 // one only once the category has more than ten live tokens behind it.
 //
 // The board. Every watchlist slug is ranked (the floor), then the remaining places go to the
-// highest-implied other candidates, BOARD_SIZE rows in all. Only independent protocols are
+// highest-implied other candidates, at most BOARD_SIZE rows in all — fewer when the snapshot
+// holds fewer qualifying candidates than the cap. Only independent protocols are
 // ranked: a product that merely wraps or stakes an asset whose token already trades, a
 // versioned pool of another protocol, and an exchange itself are set aside, by the same
 // construction the house used to build its watchlist. Protocols whose token already trades

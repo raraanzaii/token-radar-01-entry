@@ -4,7 +4,7 @@
 // scores every pre-token protocol with the model in lib/model.ts, and writes into the output
 // directory (--output <dir>, else MAKEFUN_OUTPUT_DIR, else /output):
 //
-//   board.json            the ranked board: 200 rows, ranks 1..200, a farm plan on every row
+//   board.json            the ranked board: up to 200 rows, ranks 1..N, a farm plan on every row
 //   dashboard/            this repository's dashboard, plus rows.js, the data it renders from
 //   screenshots/          this repository's three screenshots of the rendered dashboard
 //   dossier.json          the judge's dossier, written by buildDossier from vendor/makefun-board.ts
@@ -75,7 +75,14 @@ function copyTree(from: string, to: string): number {
 const dashFiles = copyTree(join(here, 'dashboard'), join(outDir, 'dashboard'));
 if (dashFiles < 3) fail(`dashboard/ holds ${dashFiles} files: the page needs index.html, a stylesheet and a script`);
 // The dashboard's data sits beside the page it feeds, and sorts last in the dossier's text.
-writeFileSync(join(outDir, 'dashboard', 'rows.js'), dashboardScript(board, snapshot, stats));
+const script = dashboardScript(board, snapshot, stats);
+// The page states its counts from this same object; refuse a run whose stated board size is
+// not the board's, so a number the dashboard displays can never drift from the data behind it.
+const statedBoard = /"board":(\d+)/.exec(script);
+if (statedBoard === null || Number(statedBoard[1]) !== board.length) {
+  fail(`the dashboard states ${statedBoard?.[1] ?? 'no'} board rows; the board holds ${board.length}`);
+}
+writeFileSync(join(outDir, 'dashboard', 'rows.js'), script);
 
 const shotNames = existsSync(join(here, 'screenshots'))
   ? readdirSync(join(here, 'screenshots')).filter((n) => !n.startsWith('.')).sort()

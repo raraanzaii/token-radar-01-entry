@@ -7,7 +7,7 @@
 A token launch radar for make.fun's [token-radar-01](https://make.fun/bounty/token-radar-01)
 bounty, "Build the best token launch radar". The program reads the sealed
 DefiLlama snapshot, finds the protocols that record no token yet, ranks the
-200 strongest launch candidates by an implied token value, and hands in a
+qualifying launch candidates by an implied token value, and hands in a
 static dashboard: a sortable, filterable board, a detail view for every
 protocol with its model breakdown, and a concrete farm plan per row.
 
@@ -17,9 +17,9 @@ No name is special-cased; one formula scores every protocol, calibrated
 from the snapshot itself:
 
 - **Calibration.** For every protocol whose token already trades (market
-  cap and TVL both recorded, 129 of them), take the ratio market cap / TVL.
+  cap and TVL both recorded, 128 of them), take the ratio market cap / TVL.
   A category's multiple is the median of its ratios, shrunk toward the
-  global median (0.205) with a prior weight of 10 samples and clamped to
+  global median (0.214) with a prior weight of 10 samples and clamped to
   [0.03, 2.50], so a category with one wild observation cannot dominate:
   a category's own median outweighs the global one only once it has more
   than ten live tokens behind it.
@@ -32,7 +32,10 @@ from the snapshot itself:
   at 1.25x. An unrecorded listing date counts as one year.
 - **Implied value** is `round(base x growth x track record)`, ranked
   descending, ties broken by slug. The board holds every one of the 40
-  watchlist protocols plus the highest-implied other candidates, 200 rows.
+  watchlist protocols plus the highest-implied other candidates, up to a
+  cap of 200 rows. The sealed snapshot holds 198 qualifying candidates —
+  342 protocols record no token, and 144 of them are set aside (below) —
+  so its board is exactly 198 rows.
 
 The board ranks independent protocols only: products that merely wrap or
 stake an asset whose token already trades (and exchanges themselves) are
@@ -43,6 +46,23 @@ dashboard's "already trading" strip at the market's own values.
 Each row's farm plan is generated from its own record — category, first
 chain, TVL tier and age set the action, the position size, the gas note
 and the holding period.
+
+## Revision note (December 2026)
+
+This revision changes no scoring: the model, the board and every output
+file are byte-identical to the first entry's run on the sealed snapshot.
+What it fixes is the prose around them. The first README stated three
+numbers the sealed snapshot does not support — 200 board rows, 129
+calibration samples and a 0.205 global median; the snapshot's own figures
+are 198 rows, 128 samples and 0.214, and the README above now states
+those. The program also gained a guard: before writing the dashboard's
+data it checks that the board size the page will state is the board size
+it built, and refuses the run otherwise, so a displayed count cannot
+drift from the data again. As a robustness check the program was also run
+against a fresh DefiLlama fetch (2026-12-03, same construction as the
+sealed file): 707 protocols, 186 rows ranked, a clean run — the graded
+run still reads the sealed 2026-11-14 snapshot, exactly as the house
+froze it.
 
 ## Run it
 
